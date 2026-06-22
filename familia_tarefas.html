@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Missões da Semana — Família Magrassi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f5;min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+/* cores */
+:root{
+  --otto:#1B3A6B;--otto-l:#E8F0FB;--otto-a:#3B7DD8;--otto-c:#D0E3FF;--otto-s:#F5C518;
+  --isa:#7C3163;--isa-l:#FCF0F8;--isa-a:#C2649A;--isa-c:#FFD6EE;--isa-s:#FF85B3;
+  --pai:#2C4A2E;--pai-l:#EDF5EE;--pai-a:#4A8C4E;--pai-c:#C8E6C9;
+}
+
+/* telas */
+.tela{display:none;min-height:100vh}
+.tela.ativa{display:block}
+
+/* header */
+.hdr{padding:18px 18px 14px;color:#fff}
+.hdr-back{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:5px 12px;font-size:12px;margin-bottom:12px;display:inline-block}
+.hdr-titulo{font-size:24px;font-weight:800;margin-bottom:2px}
+.hdr-sub{font-size:12px;opacity:.8}
+
+/* barra progresso */
+.pbar-wrap{height:7px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+.pbar{height:100%;border-radius:99px;transition:width .5s}
+
+/* cards */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 1px 6px rgba(0,0,0,.07)}
+.card-col{border-radius:16px;padding:14px;margin-bottom:10px}
+
+/* tarefa item */
+.tarefa-item{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid #e8e8e8;border-radius:14px;padding:12px 14px;margin-bottom:10px;cursor:pointer;transition:all .2s;user-select:none}
+.tarefa-item.feita{border-color:var(--c-accent)}
+.tarefa-item.obrig-pend{border-color:#FFAAAA;background:#FFF5F5}
+.tarefa-emoji{font-size:28px;flex-shrink:0}
+.tarefa-nome{font-weight:600;font-size:15px;color:#333}
+.tarefa-pts{font-size:12px;color:#888}
+.tarefa-check{width:36px;height:36px;border-radius:50%;border:2.5px solid #ccc;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;color:#fff;flex-shrink:0;transition:all .2s}
+.tarefa-check.feita{border-color:var(--c-accent);background:var(--c-accent);box-shadow:0 2px 8px rgba(0,0,0,.2)}
+
+/* chip obrig */
+.chip-obrig{font-size:9px;background:#FF6B6B;color:#fff;border-radius:99px;padding:1px 6px;font-weight:700;flex-shrink:0}
+
+/* semana mini */
+.dia-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.dia-label{width:34px;font-size:11px;color:#888;flex-shrink:0}
+.dia-bar-wrap{flex:1;height:6px;background:#eee;border-radius:99px;overflow:hidden}
+.dia-bar{height:100%;border-radius:99px;transition:width .4s}
+.dia-pts{font-size:10px;color:#888;width:54px;text-align:right;flex-shrink:0}
+
+/* dia cards */
+.dia-card{background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:8px;border:1.5px solid #ebebeb}
+.dia-card.hoje{border-color:var(--c-accent)}
+.dia-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.dia-tag{padding:4px 9px;border-radius:99px;font-size:11px;font-weight:500;border:1px solid #e0e0e0;background:#f5f5f5;color:#888}
+.dia-tag.feita{background:var(--c-chip);color:var(--c-text);border-color:var(--c-accent)}
+.dia-tag.atrasada{background:#FEE;color:#c00;border-color:#FFB3B3}
+
+/* abas pai */
+.tabs-pai{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:0}
+.tab-pai{padding:7px 13px;border-radius:10px;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.tab-pai.ativa{background:var(--pai);color:#fff}
+.tab-pai:not(.ativa){background:rgba(255,255,255,.25);color:var(--pai)}
+
+/* controle cards */
+.ctrl-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid #e8e8e8}
+.ctrl-titulo{font-weight:700;font-size:14px;margin-bottom:10px;color:#333}
+.ctrl-sub{font-size:12px;color:#888;margin-bottom:12px;line-height:1.5}
+
+/* botões */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;width:100%}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:10px;width:auto}
+.btn-ghost{background:#f5f5f5;color:#555;border:1px solid #ddd}
+.btn-red{background:#DC3545;color:#fff}
+.btn-warn{background:#FFF3CD;color:#856404}
+
+/* modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1000;align-items:center;justify-content:center;padding:16px}
+.modal-bg.aberto{display:flex}
+.modal-box{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:420px;max-height:88vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-titulo{font-weight:700;font-size:17px}
+.modal-close{background:#f0f0f0;border:none;border-radius:99px;width:30px;height:30px;font-size:16px;cursor:pointer}
+
+/* form */
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.fld label{font-size:12px;font-weight:600;color:#555}
+.fld input,.fld textarea,.fld select{border:1px solid #ddd;border-radius:10px;padding:8px 10px;font-size:14px}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:none;border-color:#3B7DD8}
+
+/* dias chips */
+.dias-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.dia-chip{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid #ddd;background:#fff;color:#888;transition:all .15s}
+.dia-chip.sel{background:var(--c-chip);color:var(--c-text);border-color:var(--c-accent)}
+
+/* recado */
+.recado-box{background:var(--c-chip);border:1.5px solid var(--c-accent);border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start}
+
+/* estrelas */
+.ests{color:#F5C518;font-size:13px}
+
+/* meta barra */
+.meta-bar-wrap{height:6px;background:rgba(255,255,255,.2);border-radius:99px;overflow:hidden}
+.meta-bar{height:100%;border-radius:99px;transition:width .5s}
+
+/* hist */
+.hist-sem{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid #ebebeb}
+
+/* initial */
+.inicio-btn{padding:16px 20px;border-radius:18px;border:none;background:#fff;display:flex;align-items:center;gap:14px;width:100%;box-shadow:0 4px 20px rgba(0,0,0,.2);margin-bottom:12px;cursor:pointer;text-align:left}
+.inicio-mini-bar{height:5px;background:#eee;border-radius:99px;margin-top:5px}
+.inicio-mini-fill{height:100%;border-radius:99px;transition:width .4s}
+
+/* confete */
+.confete-piece{position:fixed;border-radius:3px;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}
+
+/* responsive */
+.pad{padding:18px 16px}
+.sec-titulo{font-weight:700;font-size:16px;margin:20px 0 12px}
+.sec-titulo.primeiro{margin-top:0}
+
+/* emoji picker */
+.emoji-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.emoji-op{font-size:22px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid #eee;cursor:pointer;background:#fff;transition:all .15s}
+.emoji-op.sel-e{border-color:#3B7DD8;background:#E8F0FB}
+
+/* entrada tela */
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.slide-up{animation:slideUp .3s ease-out}
+</style>
+</head>
+<body>
+
+<!-- ══ TELA INICIAL ══════════════════════════════════════════════ -->
+<div id="tela-inicio" class="tela ativa">
+  <div style="min-height:100vh;background:linear-gradient(145deg,#1B3A6B 0%,#7C3163 55%,#2C4A2E 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
+    <div style="font-size:52px;margin-bottom:6px">🌟</div>
+    <div style="font-size:26px;font-weight:800;color:#fff;margin-bottom:2px">Missões da Semana</div>
+    <div style="font-size:13px;color:rgba(255,255,255,.7);margin-bottom:40px">Família Magrassi</div>
+    <div style="width:100%;max-width:340px">
+      <button class="inicio-btn" onclick="irPara('otto')" id="btn-inicio-otto">
+        <span style="font-size:38px;flex-shrink:0">👦🏼</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:19px;color:#1B3A6B">Otto</div>
+          <div class="inicio-mini-bar"><div id="bar-ini-otto" class="inicio-mini-fill" style="background:#3B7DD8;width:0%"></div></div>
+          <div id="pts-ini-otto" style="font-size:11px;color:#888;margin-top:2px">⭐0 pts esta semana</div>
+        </div>
+      </button>
+      <button class="inicio-btn" onclick="irPara('isa')" id="btn-inicio-isa">
+        <span style="font-size:38px;flex-shrink:0">👧🏼</span>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:700;font-size:19px;color:#7C3163">Isa</div>
+          <div class="inicio-mini-bar"><div id="bar-ini-isa" class="inicio-mini-fill" style="background:#C2649A;width:0%"></div></div>
+          <div id="pts-ini-isa" style="font-size:11px;color:#888;margin-top:2px">⭐0 pts esta semana</div>
+        </div>
+      </button>
+      <button onclick="irPara('senha')" style="padding:13px 20px;border-radius:18px;border:2px solid rgba(255,255,255,.3);cursor:pointer;background:rgba(255,255,255,.12);color:#fff;display:flex;align-items:center;gap:12px;width:100%;font-size:15px;font-weight:600;margin-top:4px">
+        <span style="font-size:24px">🎖️</span> Painel do Pai
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TELA FILHO ════════════════════════════════════════════════ -->
+<div id="tela-filho" class="tela">
+  <div id="filho-hdr" class="hdr">
+    <button class="hdr-back" onclick="irPara('inicio')">← Voltar</button>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+      <span id="filho-avatar" style="font-size:44px"></span>
+      <div style="flex:1">
+        <div id="filho-nome" class="hdr-titulo"></div>
+        <div id="filho-sem" class="hdr-sub"></div>
+      </div>
+      <div style="text-align:right">
+        <div id="filho-pts" style="font-size:28px;font-weight:800"></div>
+        <div id="filho-maxpts" style="font-size:11px;opacity:.7"></div>
+      </div>
+    </div>
+    <div style="font-size:11px;opacity:.8;margin-bottom:4px;display:flex;justify-content:space-between">
+      <span>Progresso da semana</span><span id="filho-hoje-count"></span>
+    </div>
+    <div class="pbar-wrap"><div id="filho-pbar" class="pbar" style="width:0%"></div></div>
+    <div id="filho-meta-box" style="margin-top:10px;background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;display:none">
+      <div style="font-size:11px;opacity:.9;display:flex;justify-content:space-between;margin-bottom:4px">
+        <span>🎯 Meta: <span id="filho-meta-val"></span> pontos</span>
+        <span id="filho-meta-status"></span>
+      </div>
+      <div class="meta-bar-wrap"><div id="filho-meta-bar" class="meta-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="pad">
+    <div id="filho-recado" class="recado-box" style="display:none">
+      <span style="font-size:22px;flex-shrink:0">💬</span>
+      <div>
+        <div style="font-size:11px;font-weight:700;margin-bottom:3px" id="filho-rec-lbl">Recado do Pai</div>
+        <div style="font-size:14px;color:#333;line-height:1.5" id="filho-rec-txt"></div>
+      </div>
+    </div>
+    <div class="sec-titulo primeiro" id="filho-hoje-titulo"></div>
+    <div id="filho-tarefas-hoje"></div>
+    <div class="sec-titulo">📆 Semana completa</div>
+    <div id="filho-semana"></div>
+  </div>
+</div>
+
+<!-- ══ TELA SENHA ════════════════════════════════════════════════ -->
+<div id="tela-senha" class="tela">
+  <div style="min-height:100vh;background:#EDF5EE;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px">
+    <div style="font-size:40px;margin-bottom:10px">🔐</div>
+    <div style="font-weight:700;font-size:20px;color:#2C4A2E;margin-bottom:4px">Acesso do Pai</div>
+    <div style="font-size:13px;color:#888;margin-bottom:24px">Digite a senha para continuar</div>
+    <input id="senha-input" type="password" inputmode="numeric" maxlength="6" placeholder="••••"
+      style="font-size:24px;letter-spacing:8px;text-align:center;padding:12px 20px;border:2px solid #4A8C4E;border-radius:14px;outline:none;width:180px;margin-bottom:8px;background:#fff;color:#2C4A2E"
+      onkeydown="if(event.key==='Enter')tentarSenha()"/>
+    <div id="senha-erro" style="color:#c00;font-size:13px;margin-bottom:8px;display:none">Senha incorreta</div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button onclick="irPara('inicio')" style="padding:10px 20px;border-radius:10px;border:1px solid #ddd;background:#fff;font-size:14px">Voltar</button>
+      <button onclick="tentarSenha()" style="padding:10px 24px;border-radius:10px;border:none;background:#2C4A2E;color:#fff;font-size:14px;font-weight:600">Entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TELA PAI ══════════════════════════════════════════════════ -->
+<div id="tela-pai" class="tela">
+  <div style="background:#2C4A2E;color:#fff;padding:18px 18px 0">
+    <button class="hdr-back" onclick="irPara('inicio')">← Sair</button>
+    <div style="font-size:20px;font-weight:800;margin-bottom:14px">🎖️ Painel do Pai</div>
+    <div class="tabs-pai">
+      <button class="tab-pai ativa" onclick="mudarAba('relatorio')" id="tab-relatorio">📊 Relatório</button>
+      <button class="tab-pai" onclick="mudarAba('tarefas')" id="tab-tarefas">📋 Tarefas</button>
+      <button class="tab-pai" onclick="mudarAba('controles')" id="tab-controles">🔧 Controles</button>
+      <button class="tab-pai" onclick="mudarAba('historico')" id="tab-historico">📆 Histórico</button>
+    </div>
+    <div style="height:14px"></div>
+  </div>
+  <div class="pad">
+    <div id="aba-relatorio">
+      <div id="pai-relat-otto"></div>
+      <div id="pai-relat-isa"></div>
+    </div>
+    <div id="aba-tarefas" style="display:none">
+      <div id="pai-tarefas-otto"></div>
+      <div id="pai-tarefas-isa"></div>
+    </div>
+    <div id="aba-controles" style="display:none">
+      <!-- Recados -->
+      <div class="ctrl-card">
+        <div class="ctrl-titulo">💬 Recado do pai</div>
+        <div id="ctrl-recado-otto" style="margin-bottom:10px"></div>
+        <div id="ctrl-recado-isa"></div>
+      </div>
+      <!-- Metas -->
+      <div class="ctrl-card">
+        <div class="ctrl-titulo">🎯 Meta semanal de pontos</div>
+        <div id="ctrl-meta-otto" style="margin-bottom:8px"></div>
+        <div id="ctrl-meta-isa"></div>
+      </div>
+      <!-- Zerar -->
+      <div class="ctrl-card">
+        <div class="ctrl-titulo">🔄 Zerar semana</div>
+        <div class="ctrl-sub">Salva o histórico da semana atual e zera todos os registros. Use no início de cada semana.</div>
+        <button class="btn btn-warn" onclick="abrirModalZerar()">⚠️ Zerar semana atual</button>
+      </div>
+    </div>
+    <div id="aba-historico" style="display:none">
+      <div style="font-size:13px;color:#888;margin-bottom:14px">Últimas semanas salvas</div>
+      <div id="pai-historico"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODAIS ════════════════════════════════════════════════════ -->
+
+<!-- Modal tarefa -->
+<div id="modal-tarefa" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-titulo" id="modal-tarefa-titulo">Nova tarefa</div>
+      <button class="modal-close" onclick="fecharModal('modal-tarefa')">✕</button>
+    </div>
+    <div id="modal-tarefa-quem-badge" style="margin-bottom:12px"></div>
+    <div class="fld">
+      <label>Emoji</label>
+      <div class="emoji-grid" id="emoji-grid"></div>
+      <input id="form-emoji" type="text" maxlength="2" style="width:60px;text-align:center;font-size:20px" placeholder="🎯"/>
+    </div>
+    <div class="fld"><label>Nome da tarefa</label><input id="form-nome" type="text" placeholder="Ex: Leitura 15 min"/></div>
+    <div style="display:flex;gap:10px;margin-bottom:10px">
+      <div class="fld" style="flex:1"><label>Pontos</label>
+        <select id="form-pts">
+          <option value="1">1 pt</option><option value="2" selected>2 pts</option><option value="3">3 pts</option>
+          <option value="4">4 pts</option><option value="5">5 pts</option><option value="6">6 pts</option>
+          <option value="7">7 pts</option><option value="8">8 pts</option><option value="10">10 pts</option>
+        </select>
+      </div>
+      <div class="fld" style="justify-content:flex-end;padding-bottom:2px">
+        <label>&nbsp;</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;cursor:pointer">
+          <input type="checkbox" id="form-obrig"/> Obrigatória
+        </label>
+      </div>
+    </div>
+    <div class="fld"><label>Dias da semana</label>
+      <div class="dias-chips" id="dias-chips"></div>
+    </div>
+    <button class="btn" id="btn-salvar-tarefa" onclick="salvarTarefa()" style="background:#3B7DD8;color:#fff;margin-top:4px">Salvar tarefa</button>
+  </div>
+</div>
+
+<!-- Modal recado -->
+<div id="modal-recado" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-titulo" id="modal-rec-titulo">Recado para Otto</div>
+      <button class="modal-close" onclick="fecharModal('modal-recado')">✕</button>
+    </div>
+    <div class="fld"><textarea id="form-recado" rows="4" placeholder="Escreva uma mensagem..."></textarea></div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="salvarRecado(true)">Remover recado</button>
+      <button class="btn btn-sm" style="flex:2;background:#4A8C4E;color:#fff" onclick="salvarRecado(false)">Salvar recado</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal meta -->
+<div id="modal-meta" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-titulo" id="modal-meta-titulo">Meta semanal</div>
+      <button class="modal-close" onclick="fecharModal('modal-meta')">✕</button>
+    </div>
+    <div style="font-size:13px;color:#888;margin-bottom:14px" id="modal-meta-info"></div>
+    <div class="fld"><label>Pontos para a meta</label>
+      <input id="form-meta" type="number" min="1" max="999" placeholder="Ex: 40" style="font-size:20px;text-align:center;font-weight:700"/>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="salvarMeta(true)">Remover meta</button>
+      <button class="btn btn-sm" id="btn-salvar-meta" style="flex:2;background:#4A8C4E;color:#fff" onclick="salvarMeta(false)">Salvar meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal zerar -->
+<div id="modal-zerar" class="modal-bg">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <div class="modal-titulo">🔄 Zerar semana</div>
+      <button class="modal-close" onclick="fecharModal('modal-zerar')">✕</button>
+    </div>
+    <div style="font-size:14px;color:#555;margin-bottom:14px;line-height:1.6">
+      O histórico desta semana será <strong>salvo</strong> e todos os registros de tarefas serão <strong>zerados</strong>.
+    </div>
+    <div style="background:#FFF3CD;border-radius:12px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#856404">
+      ⚠️ Esta ação não pode ser desfeita.
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="fecharModal('modal-zerar')">Cancelar</button>
+      <button class="btn btn-red btn-sm" style="flex:2" onclick="zerarSemana()">Confirmar e zerar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal confirmar remoção -->
+<div id="modal-confirmar-rem" class="modal-bg">
+  <div class="modal-box" style="max-width:320px">
+    <div class="modal-hdr">
+      <div class="modal-titulo">Remover tarefa</div>
+      <button class="modal-close" onclick="fecharModal('modal-confirmar-rem')">✕</button>
+    </div>
+    <div style="font-size:14px;color:#555;margin-bottom:16px">
+      Remover a tarefa <strong id="conf-rem-nome"></strong>?<br>
+      <span style="font-size:12px;color:#aaa">Esta ação não pode ser desfeita.</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="fecharModal('modal-confirmar-rem')">Cancelar</button>
+      <button class="btn btn-red btn-sm" style="flex:2" onclick="confirmarRemocao()">Remover</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confete container -->
+<div id="confete-container"></div>
+
+<script>
+// ── DADOS ────────────────────────────────────────────────────────
+const CORES={
+  otto:{bg:"#1B3A6B",light:"#E8F0FB",accent:"#3B7DD8",chip:"#D0E3FF",star:"#F5C518",text:"#1B3A6B",nome:"Otto",avatar:"👦🏼"},
+  isa: {bg:"#7C3163",light:"#FCF0F8",accent:"#C2649A",chip:"#FFD6EE",star:"#FF85B3",text:"#7C3163",nome:"Isa", avatar:"👧🏼"},
+};
+const DIAS=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const DIAS_F=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const EMOJIS=["📚","🐴","🛏️","🦷","📖","🥋","🎓","⚽","🎨","🎵","🏊","🧹","🍽️","💪","🧘","✏️","🎯","🌱","🏇","🏆"];
+const SENHA="2204";
+
+let dados={
+  regOtto:{},regIsa:{},
+  tarefasOtto:[
+    {id:"o1",nome:"Kumon",            dias:[0,2,4],    pts:3,emoji:"📚",obrig:true},
+    {id:"o2",nome:"Equitação",        dias:[1,4],      pts:5,emoji:"🐴",obrig:true},
+    {id:"o3",nome:"Arrumar o quarto", dias:[0,1,2,3,4,5,6],pts:2,emoji:"🛏️",obrig:false},
+    {id:"o4",nome:"Escovação",        dias:[0,1,2,3,4,5,6],pts:1,emoji:"🦷",obrig:false},
+    {id:"o5",nome:"Leitura 15 min",   dias:[0,2,4,6],  pts:2,emoji:"📖",obrig:false},
+    {id:"o6",nome:"Jiu-jitsu",        dias:[1,3],      pts:4,emoji:"🥋",obrig:true},
+  ],
+  tarefasIsa:[
+    {id:"i1",nome:"Kumon",            dias:[0,2,4],    pts:3,emoji:"📚",obrig:true},
+    {id:"i2",nome:"Equitação",        dias:[1,4],      pts:5,emoji:"🐴",obrig:true},
+    {id:"i3",nome:"Arrumar o quarto", dias:[0,1,2,3,4,5,6],pts:2,emoji:"🛏️",obrig:false},
+    {id:"i4",nome:"Escovação",        dias:[0,1,2,3,4,5,6],pts:1,emoji:"🦷",obrig:false},
+    {id:"i5",nome:"Leitura 15 min",   dias:[0,2,4,6],  pts:2,emoji:"📖",obrig:false},
+    {id:"i6",nome:"Curso preparatório",dias:[0,2,4],   pts:4,emoji:"🎓",obrig:true},
+  ],
+  recados:{otto:"",isa:""},
+  metas:{otto:0,isa:0},
+  historico:[],
+};
+
+// ── PERSISTÊNCIA ─────────────────────────────────────────────────
+// ── STORAGE UNIVERSAL (funciona em file:// no iPhone) ──────────
+function _storeSave(data){
+  const s=JSON.stringify(data);
+  // 1) localStorage
+  try{localStorage.setItem("mfam_dados",s);}catch{}
+  // 2) sessionStorage
+  try{sessionStorage.setItem("mfam_dados",s);}catch{}
+  // 3) cookie (funciona em file:// no Safari iOS)
+  try{
+    const exp=new Date();exp.setFullYear(exp.getFullYear()+2);
+    document.cookie="mfam_dados="+encodeURIComponent(s)+";expires="+exp.toUTCString()+";path=/;SameSite=Lax";
+  }catch{}
+  // 4) window.name (persiste entre navegações na mesma aba)
+  try{
+    const wn=JSON.parse(window.name||"{}");
+    wn["mfam_dados"]=s;window.name=JSON.stringify(wn);
+  }catch{}
+}
+function _storeLoad(){
+  let s=null;
+  try{s=localStorage.getItem("mfam_dados");}catch{}
+  if(!s){try{s=sessionStorage.getItem("mfam_dados");}catch{}}
+  if(!s){try{const m=document.cookie.match(/mfam_dados=([^;]+)/);if(m)s=decodeURIComponent(m[1]);}catch{}}
+  if(!s){try{const wn=JSON.parse(window.name||"{}");s=wn["mfam_dados"]||null;}catch{}}
+  return s;
+}
+function salvarDados(){_storeSave(dados);}
+function carregarDados(){
+  const s=_storeLoad();
+  if(s){try{const d=JSON.parse(s);Object.assign(dados,d);}catch{}}
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function getDia(){const d=new Date().getDay();return d===0?6:d-1;}
+function getSemKey(){const n=new Date(),s=new Date(n);s.setHours(0,0,0,0);s.setDate(s.getDate()-getDia());return s.toISOString().slice(0,10);}
+function fmtSem(k){const d=new Date(k);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"});}
+function semAnt(k){const d=new Date(k);d.setDate(d.getDate()-7);return d.toISOString().slice(0,10);}
+function ests(p){return p>=5?"⭐⭐⭐":p>=3?"⭐⭐":"⭐";}
+function calcResumo(regs,tarefas,sem){
+  const pts=tarefas.reduce((a,t)=>t.dias.reduce((b,d)=>b+(regs[`${sem}_${t.id}_${d}`]?t.pts:0),a),0);
+  const max=tarefas.reduce((a,t)=>a+t.dias.length*t.pts,0);
+  const tot=tarefas.reduce((a,t)=>a+t.dias.length,0);
+  const fei=tarefas.reduce((a,t)=>t.dias.reduce((b,d)=>b+(regs[`${sem}_${t.id}_${d}`]?1:0),a),0);
+  return{pts,max,tot,fei};
+}
+
+// ── NAVEGAÇÃO ─────────────────────────────────────────────────────
+let telaAtual="inicio";
+let filhoAtual="otto";
+let abaAtual="relatorio";
+let formTarefaQuem="otto", formTarefaId=null;
+let formRecadoQuem="otto", formMetaQuem="otto";
+
+function irPara(t){
+  document.querySelectorAll(".tela").forEach(el=>el.classList.remove("ativa"));
+  if(t==="otto"||t==="isa"){filhoAtual=t;renderFilho();document.getElementById("tela-filho").classList.add("ativa");}
+  else{document.getElementById("tela-"+t).classList.add("ativa");}
+  if(t==="pai"){renderPai();}
+  if(t==="inicio"){renderInicio();}
+  if(t==="senha"){document.getElementById("senha-input").value="";document.getElementById("senha-erro").style.display="none";}
+  telaAtual=t;
+  window.scrollTo(0,0);
+}
+
+// ── SENHA ─────────────────────────────────────────────────────────
+function tentarSenha(){
+  const v=document.getElementById("senha-input").value;
+  if(v===SENHA){irPara("pai");}
+  else{const e=document.getElementById("senha-erro");e.style.display="block";document.getElementById("senha-input").value="";setTimeout(()=>e.style.display="none",1500);}
+}
+
+// ── CONFETE ───────────────────────────────────────────────────────
+function lancarConfete(){
+  const c=document.getElementById("confete-container");
+  c.innerHTML="";
+  const cores=["#F5C518","#3B7DD8","#C2649A","#4A8C4E","#FF6B6B","#00C9A7"];
+  for(let i=0;i<35;i++){
+    const el=document.createElement("div");
+    el.className="confete-piece";
+    const sz=8+Math.random()*8;
+    el.style.cssText=`left:${Math.random()*100}vw;top:-20px;width:${sz}px;height:${sz}px;background:${cores[i%6]};border-radius:${Math.random()>.5?"50%":"3px"};animation-delay:${Math.random()*.8}s;animation-duration:${1+Math.random()*.8}s;z-index:9999;`;
+    c.appendChild(el);
+  }
+  setTimeout(()=>c.innerHTML="",3500);
+}
+
+// ── TELA INICIAL ──────────────────────────────────────────────────
+function renderInicio(){
+  const sem=getSemKey();
+  ["otto","isa"].forEach(q=>{
+    const tfs=q==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+    const regs=q==="otto"?dados.regOtto:dados.regIsa;
+    const r=calcResumo(regs,tfs,sem);
+    const pct=r.max?(r.pts/r.max)*100:0;
+    document.getElementById(`bar-ini-${q}`).style.width=pct+"%";
+    document.getElementById(`pts-ini-${q}`).textContent=`⭐${r.pts} pts esta semana`;
+  });
+}
+
+// ── TELA FILHO ────────────────────────────────────────────────────
+let prevPts={otto:-1,isa:-1};
+function renderFilho(){
+  const q=filhoAtual, c=CORES[q];
+  const tfs=q==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+  const regs=q==="otto"?dados.regOtto:dados.regIsa;
+  const sem=getSemKey(), hoje=getDia();
+  const r=calcResumo(regs,tfs,sem);
+
+  // Confete meta
+  const meta=dados.metas[q]||0;
+  if(meta&&r.pts>=meta&&prevPts[q]<meta&&prevPts[q]>=0)lancarConfete();
+  prevPts[q]=r.pts;
+
+  // Header
+  const hdr=document.getElementById("filho-hdr");
+  hdr.style.background=c.bg;
+  document.getElementById("filho-avatar").textContent=c.avatar;
+  document.getElementById("filho-nome").textContent=c.nome;
+  document.getElementById("filho-sem").textContent="Semana de "+fmtSem(sem);
+  document.getElementById("filho-pts").textContent="⭐"+r.pts;
+  document.getElementById("filho-pts").style.color=c.star;
+  document.getElementById("filho-maxpts").textContent="de "+r.max+" pts";
+  const taHoje=tfs.filter(t=>t.dias.includes(hoje));
+  const feHoje=taHoje.filter(t=>regs[`${sem}_${t.id}_${hoje}`]).length;
+  document.getElementById("filho-hoje-count").textContent=`${feHoje}/${taHoje.length} hoje`;
+  const pb=document.getElementById("filho-pbar");
+  pb.style.width=(r.max?(r.pts/r.max)*100:0)+"%";
+  pb.style.background=c.star;
+
+  // Meta
+  const metaBox=document.getElementById("filho-meta-box");
+  if(meta>0){
+    metaBox.style.display="block";
+    document.getElementById("filho-meta-val").textContent=meta;
+    const metaOk=r.pts>=meta;
+    document.getElementById("filho-meta-status").textContent=metaOk?"🏆 Conquistada!":Math.max(0,meta-r.pts)+" pts restantes";
+    const mb=document.getElementById("filho-meta-bar");
+    mb.style.width=Math.min(100,(r.pts/meta)*100)+"%";
+    mb.style.background=metaOk?"#4ADE80":"#fff";
+  } else metaBox.style.display="none";
+
+  // Recado
+  const rec=dados.recados[q]||"";
+  const recBox=document.getElementById("filho-recado");
+  if(rec){recBox.style.display="flex";recBox.style.background=c.chip;recBox.style.borderColor=c.accent;document.getElementById("filho-rec-txt").textContent=rec;}
+  else recBox.style.display="none";
+
+  // Tarefas hoje
+  document.getElementById("filho-hoje-titulo").textContent=`📅 ${DIAS_F[hoje]} — hoje`;
+  const tarefasHoje=tfs.filter(t=>t.dias.includes(hoje));
+  document.getElementById("filho-tarefas-hoje").innerHTML=tarefasHoje.length===0
+    ?`<div style="text-align:center;padding:30px 0;color:#aaa;font-size:15px">🎉 Sem tarefas hoje!</div>`
+    :tarefasHoje.map(t=>{
+      const key=`${sem}_${t.id}_${hoje}`;
+      const feita=!!regs[key];
+      const atrasada=t.obrig&&!feita;
+      return`<div class="tarefa-item${feita?" feita":""}${atrasada?" obrig-pend":""}" onclick="toggleTarefa('${key}','${q}')" style="--c-accent:${c.accent};--c-chip:${c.chip}">
+        <div class="tarefa-emoji">${t.emoji}</div>
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="tarefa-nome" style="color:${feita?c.text:"#333"}">${t.nome}</span>
+            ${t.obrig?`<span class="chip-obrig">OBRIG.</span>`:""}
+          </div>
+          <div><span class="ests">${ests(t.pts)}</span> <span class="tarefa-pts">${t.pts} pts</span></div>
+        </div>
+        <div class="tarefa-check${feita?" feita":""}" style="--c-accent:${c.accent}">✓</div>
+      </div>`;
+    }).join("");
+
+  // Semana completa
+  const semHTML=DIAS.map((dia,d)=>{
+    const td=tfs.filter(t=>t.dias.includes(d));
+    if(!td.length)return"";
+    const fd=td.filter(t=>regs[`${sem}_${t.id}_${d}`]);
+    const ehHoje=d===hoje, passou=d<hoje;
+    const ptsDia=fd.reduce((a,t)=>a+t.pts,0);
+    const maxDia=td.reduce((a,t)=>a+t.pts,0);
+    const temAtr=passou&&td.some(t=>t.obrig&&!regs[`${sem}_${t.id}_${d}`]);
+    return`<div class="dia-card${ehHoje?" hoje":""}" style="${ehHoje?`border-color:${c.accent}`:""}${!passou&&!ehHoje?";opacity:.6":""}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12px;font-weight:700;color:${ehHoje?c.accent:passou?"#888":"#bbb"}">${ehHoje?"▶ ":""}${DIAS_F[d]}</span>
+        ${(passou||ehHoje)?`<span style="font-size:11px;font-weight:600;color:${c.accent}">⭐${ptsDia}/${maxDia}pts</span>`:""}
+      </div>
+      <div class="dia-tags">${td.map(t=>{
+        const k=`${sem}_${t.id}_${d}`;
+        const feita=!!regs[k];
+        const atr=t.obrig&&!feita&&passou;
+        return`<div class="dia-tag${feita?" feita":""}${atr?" atrasada":""}" style="${feita?`--c-chip:${c.chip};--c-text:${c.text};--c-accent:${c.accent}`:""}" onclick="${d===hoje?`toggleTarefa('${k}','${q}')`:""}">${t.emoji} ${t.nome}${feita?" ✓":atr?" ⚠️":""}</div>`;
+      }).join("")}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("filho-semana").innerHTML=semHTML;
+}
+
+function toggleTarefa(key,q){
+  const regs=q==="otto"?dados.regOtto:dados.regIsa;
+  if(regs[key])delete regs[key]; else regs[key]=true;
+  salvarDados(); renderFilho(); renderInicio();
+}
+
+// ── PAINEL PAI ────────────────────────────────────────────────────
+function renderPai(){
+  const sem=getSemKey();
+  // Relatório
+  ["otto","isa"].forEach(q=>{
+    const c=CORES[q];
+    const tfs=q==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+    const regs=q==="otto"?dados.regOtto:dados.regIsa;
+    const r=calcResumo(regs,tfs,sem);
+    const meta=dados.metas[q]||0, metaOk=meta&&r.pts>=meta;
+    const diasHTML=DIAS.map((dia,d)=>{
+      const td=tfs.filter(t=>t.dias.includes(d));if(!td.length)return"";
+      const fd=td.filter(t=>regs[`${sem}_${t.id}_${d}`]);
+      const pct=td.length?fd.length/td.length:0;
+      const pts=fd.reduce((a,t)=>a+t.pts,0);
+      return`<div class="dia-row"><div class="dia-label">${dia}</div><div class="dia-bar-wrap"><div class="dia-bar" style="width:${pct*100}%;background:${pct===1?c.accent:pct>0?c.star:"#e0e0e0"}"></div></div><div class="dia-pts">${fd.length}/${td.length}·${pts}pts</div></div>`;
+    }).join("");
+    const rec=dados.recados[q]||"";
+    document.getElementById(`pai-relat-${q}`).innerHTML=`
+      <div class="card" style="border:2px solid ${c.accent};box-shadow:0 2px 12px ${c.accent}22">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">
+          <span style="font-size:32px">${c.avatar}</span>
+          <div style="flex:1"><div style="font-weight:700;font-size:17px;color:${c.text}">${c.nome}</div><div style="font-size:11px;color:#888">${r.fei} de ${r.tot} tarefas feitas</div></div>
+          <div style="text-align:right"><div style="font-weight:800;font-size:24px;color:${c.accent}">⭐${r.pts}</div><div style="font-size:11px;color:#aaa">de ${r.max}pts</div></div>
+        </div>
+        <div style="height:8px;background:${c.chip};border-radius:99px;margin-bottom:4px"><div style="height:100%;border-radius:99px;background:${c.accent};width:${r.max?(r.pts/r.max)*100:0}%;transition:width .5s"></div></div>
+        ${meta>0?`<div style="font-size:12px;color:${c.text};font-weight:600;margin-bottom:8px">🎯 Meta: ${meta}pts — ${metaOk?"🏆 ATINGIDA!":Math.max(0,meta-r.pts)+" pts restantes"}</div>`:""}
+        ${rec?`<div style="background:${c.chip};border-radius:10px;padding:7px 10px;font-size:12px;color:${c.text};margin-bottom:10px">💬 <em>"${rec}"</em></div>`:""}
+        ${diasHTML}
+      </div>`;
+  });
+
+  // Tarefas
+  ["otto","isa"].forEach(q=>{
+    const c=CORES[q];
+    const tfs=q==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+    document.getElementById(`pai-tarefas-${q}`).innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <div style="font-weight:700;font-size:16px;color:${c.text}">${c.avatar} ${c.nome}</div>
+        <button onclick="abrirModalTarefa('${q}',null)" style="padding:6px 14px;border-radius:10px;border:none;background:${c.accent};color:#fff;font-size:12px;font-weight:700;cursor:pointer">+ Nova tarefa</button>
+      </div>
+      ${tfs.map(t=>`
+        <div style="display:flex;align-items:center;gap:8px;background:#fff;border:1px solid ${c.chip};border-radius:12px;padding:10px 12px;margin-bottom:6px">
+          <span style="font-size:22px">${t.emoji}</span>
+          <div style="flex:1;font-size:13px">
+            <div style="font-weight:600;color:#333;display:flex;align-items:center;gap:6px">${t.nome}${t.obrig?`<span class="chip-obrig">OBRIG.</span>`:""}</div>
+            <div style="font-size:11px;color:#888">${t.dias.map(d=>DIAS[d]).join(", ")} · ${t.pts}pts ${ests(t.pts)}</div>
+          </div>
+          <button data-quem="${q}" data-id="${t.id}" data-acao="editar" style="background:${c.light};border:1px solid ${c.accent};border-radius:8px;padding:3px 8px;font-size:12px;color:${c.text};cursor:pointer">✏️</button>
+          <button data-quem="${q}" data-id="${t.id}" data-acao="remover" style="background:#fee;border:1px solid #fcc;border-radius:8px;padding:3px 8px;font-size:12px;color:#c00;cursor:pointer">✕</button>
+        </div>`).join("")}
+      <div style="margin-bottom:20px"></div>`;
+  });
+
+  // Controles - recados
+  ["otto","isa"].forEach(q=>{
+    const c=CORES[q], rec=dados.recados[q]||"";
+    document.getElementById(`ctrl-recado-${q}`).innerHTML=`
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:13px;font-weight:600;color:${c.text};flex:1">${c.avatar} ${c.nome}</span>
+        <div style="flex:2;font-size:13px;color:#555;background:${c.light};border-radius:10px;padding:7px 10px;min-height:34px">${rec||`<span style="color:#bbb;font-style:italic">Sem recado</span>`}</div>
+        <button onclick="abrirModalRecado('${q}')" style="padding:6px 12px;border-radius:10px;border:1.5px solid ${c.accent};background:${c.light};color:${c.text};font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0">Editar</button>
+      </div>`;
+  });
+
+  // Controles - metas
+  const sem2=getSemKey();
+  ["otto","isa"].forEach(q=>{
+    const c=CORES[q], meta=dados.metas[q]||0;
+    const tfs=q==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+    const regs=q==="otto"?dados.regOtto:dados.regIsa;
+    const r=calcResumo(regs,tfs,sem2);
+    document.getElementById(`ctrl-meta-${q}`).innerHTML=`
+      <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:${c.light};border-radius:12px">
+        <span style="font-size:13px;font-weight:600;color:${c.text};flex:1">${c.avatar} ${c.nome}</span>
+        <span style="font-size:13px;color:#888">Meta: <strong>${meta||"—"}</strong></span>
+        <span style="font-size:13px;color:${c.accent};font-weight:700">Atual: ${r.pts}</span>
+        <button onclick="abrirModalMeta('${q}')" style="padding:5px 10px;border-radius:8px;border:1.5px solid ${c.accent};background:#fff;color:${c.text};font-size:12px;font-weight:600;cursor:pointer">✏️</button>
+      </div>`;
+  });
+
+  // Histórico
+  const hist=dados.historico;
+  document.getElementById("pai-historico").innerHTML=hist.length===0
+    ?`<div style="text-align:center;padding:40px 0;color:#bbb">Nenhum histórico ainda.<br>Aparece após zerar a primeira semana.</div>`
+    :[...hist].reverse().map(h=>`
+      <div class="hist-sem">
+        <div style="font-weight:700;font-size:14px;margin-bottom:12px;color:#555">📅 Semana de ${fmtSem(h.semKey)}</div>
+        ${["otto","isa"].map(q=>{
+          const c=CORES[q], snap=h[q]; if(!snap)return"";
+          const pct=snap.max?(snap.pts/snap.max)*100:0;
+          return`<div style="margin-bottom:10px;padding:10px 12px;background:${c.light};border-radius:12px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+              <span style="font-weight:600;font-size:13px;color:${c.text}">${c.avatar} ${c.nome}</span>
+              <span style="font-size:13px;color:${c.accent};font-weight:700">⭐${snap.pts}/${snap.max}pts · ${snap.fei}/${snap.tot} tarefas</span>
+            </div>
+            <div style="height:6px;background:rgba(0,0,0,.08);border-radius:99px"><div style="height:100%;border-radius:99px;background:${c.accent};width:${pct}%"></div></div>
+          </div>`;
+        }).join("")}
+      </div>`).join("");
+}
+
+function mudarAba(aba){
+  ["relatorio","tarefas","controles","historico"].forEach(a=>{
+    document.getElementById("aba-"+a).style.display=a===aba?"block":"none";
+    const tb=document.getElementById("tab-"+a);
+    if(tb){tb.classList.toggle("ativa",a===aba);}
+  });
+  abaAtual=aba;
+  if(aba==="tarefas"||aba==="controles"||aba==="historico")renderPai();
+}
+
+// ── MODAIS ────────────────────────────────────────────────────────
+function abrirModal(id){document.getElementById(id).classList.add("aberto");}
+function fecharModal(id){document.getElementById(id).classList.remove("aberto");}
+// fechar ao clicar fundo
+document.querySelectorAll(".modal-bg").forEach(m=>m.addEventListener("click",function(e){if(e.target===this)this.classList.remove("aberto");}));
+
+// MODAL TAREFA
+function abrirModalTarefa(quem,id){
+  formTarefaQuem=quem; formTarefaId=id;
+  const c=CORES[quem];
+  document.getElementById("modal-tarefa-titulo").textContent=id?"Editar tarefa":"Nova tarefa";
+  document.getElementById("modal-tarefa-quem-badge").innerHTML=`<span style="font-size:13px;font-weight:700;color:${c.text}">${c.avatar} ${c.nome}</span>`;
+  document.getElementById("btn-salvar-tarefa").style.background=c.accent;
+
+  // Emoji grid
+  document.getElementById("emoji-grid").innerHTML=EMOJIS.map(e=>`<button class="emoji-op" onclick="selEmoji('${e}')" data-e="${e}">${e}</button>`).join("");
+
+  let tarefa={nome:"",emoji:"📚",pts:2,dias:[],obrig:false};
+  if(id){
+    const tfs=quem==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+    tarefa=tfs.find(t=>t.id===id)||tarefa;
+  }
+  document.getElementById("form-emoji").value=tarefa.emoji;
+  document.getElementById("form-nome").value=tarefa.nome;
+  document.getElementById("form-pts").value=tarefa.pts;
+  document.getElementById("form-obrig").checked=!!tarefa.obrig;
+  highlightEmoji(tarefa.emoji);
+
+  // Dias chips
+  document.getElementById("dias-chips").innerHTML=DIAS.map((dia,d)=>`
+    <button class="dia-chip${tarefa.dias.includes(d)?" sel":""}" data-d="${d}" onclick="toggleDiaChip(${d})" style="${tarefa.dias.includes(d)?`--c-chip:${c.chip};--c-text:${c.text};--c-accent:${c.accent}`:""}">
+      ${dia}
+    </button>`).join("");
+
+  abrirModal("modal-tarefa");
+}
+function selEmoji(e){document.getElementById("form-emoji").value=e;highlightEmoji(e);}
+function highlightEmoji(e){document.querySelectorAll(".emoji-op").forEach(el=>el.classList.toggle("sel-e",el.dataset.e===e));}
+function toggleDiaChip(d){
+  const chip=document.querySelector(`.dia-chip[data-d="${d}"]`);
+  const c=CORES[formTarefaQuem];
+  chip.classList.toggle("sel");
+  if(chip.classList.contains("sel")){chip.style.setProperty("--c-chip",c.chip);chip.style.setProperty("--c-text",c.text);chip.style.setProperty("--c-accent",c.accent);}
+  else{chip.style.removeProperty("--c-chip");chip.style.removeProperty("--c-text");chip.style.removeProperty("--c-accent");}
+}
+function salvarTarefa(){
+  const nome=document.getElementById("form-nome").value.trim();
+  const emoji=document.getElementById("form-emoji").value||"✅";
+  const pts=parseInt(document.getElementById("form-pts").value)||2;
+  const obrig=document.getElementById("form-obrig").checked;
+  const dias=[...document.querySelectorAll(".dia-chip.sel")].map(el=>parseInt(el.dataset.d)).sort();
+  if(!nome||!dias.length){alert("Preencha o nome e selecione ao menos um dia.");return;}
+  const tfs=formTarefaQuem==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+  if(formTarefaId){
+    const i=tfs.findIndex(t=>t.id===formTarefaId);
+    if(i>=0)tfs[i]={...tfs[i],nome,emoji,pts,dias,obrig};
+  } else {
+    tfs.push({id:formTarefaQuem[0]+Date.now(),nome,emoji,pts,dias,obrig});
+  }
+  salvarDados(); fecharModal("modal-tarefa"); renderPai();
+  if(telaAtual===filhoAtual)renderFilho();
+}
+// variáveis para confirmação de remoção
+let _remQuem=null, _remId=null;
+function removerTarefa(quem,id){
+  _remQuem=quem; _remId=id;
+  const tfs=quem==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+  const t=tfs.find(x=>x.id===id);
+  document.getElementById("conf-rem-nome").textContent=t?t.nome:"esta tarefa";
+  abrirModal("modal-confirmar-rem");
+}
+function confirmarRemocao(){
+  if(!_remQuem||!_remId)return;
+  if(_remQuem==="otto")dados.tarefasOtto=dados.tarefasOtto.filter(t=>t.id!==_remId);
+  else dados.tarefasIsa=dados.tarefasIsa.filter(t=>t.id!==_remId);
+  _remQuem=null; _remId=null;
+  salvarDados(); fecharModal("modal-confirmar-rem"); renderPai();
+}
+
+// MODAL RECADO
+function abrirModalRecado(quem){
+  formRecadoQuem=quem;
+  document.getElementById("modal-rec-titulo").textContent="Recado para "+CORES[quem].nome;
+  document.getElementById("form-recado").value=dados.recados[quem]||"";
+  abrirModal("modal-recado");
+}
+function salvarRecado(remover){
+  dados.recados[formRecadoQuem]=remover?"":document.getElementById("form-recado").value.trim();
+  salvarDados(); fecharModal("modal-recado"); renderPai();
+}
+
+// MODAL META
+function abrirModalMeta(quem){
+  formMetaQuem=quem;
+  const c=CORES[quem];
+  const tfs=quem==="otto"?dados.tarefasOtto:dados.tarefasIsa;
+  const regs=quem==="otto"?dados.regOtto:dados.regIsa;
+  const r=calcResumo(regs,tfs,getSemKey());
+  document.getElementById("modal-meta-titulo").textContent="Meta de "+c.nome;
+  document.getElementById("modal-meta-info").textContent=`Pontos possíveis na semana: ${r.max} · Atual de ${c.nome}: ${r.pts}`;
+  document.getElementById("form-meta").value=dados.metas[quem]||"";
+  document.getElementById("btn-salvar-meta").style.background=c.accent;
+  abrirModal("modal-meta");
+}
+function salvarMeta(remover){
+  dados.metas[formMetaQuem]=remover?0:parseInt(document.getElementById("form-meta").value)||0;
+  salvarDados(); fecharModal("modal-meta"); renderPai();
+}
+
+// MODAL ZERAR
+function abrirModalZerar(){abrirModal("modal-zerar");}
+function zerarSemana(){
+  const sem=getSemKey();
+  const snapOtto=calcResumo(dados.regOtto,dados.tarefasOtto,sem);
+  const snapIsa=calcResumo(dados.regIsa,dados.tarefasIsa,sem);
+  dados.historico.push({semKey:sem,otto:snapOtto,isa:snapIsa});
+  dados.regOtto={};dados.regIsa={};
+  salvarDados(); fecharModal("modal-zerar");
+  renderPai(); renderInicio();
+  alert("Semana zerada! O histórico foi salvo na aba Histórico.");
+}
+
+// Delegação de eventos para botões de tarefa (evita conflito de aspas no onclick inline)
+document.addEventListener("click", function(e){
+  const btn = e.target.closest("[data-acao]");
+  if(!btn) return;
+  const acao = btn.dataset.acao;
+  const quem = btn.dataset.quem;
+  const id   = btn.dataset.id;
+  if(acao === "editar")  abrirModalTarefa(quem, id);
+  if(acao === "remover") removerTarefa(quem, id);
+});
+
+// ── INIT ──────────────────────────────────────────────────────────
+carregarDados();
+renderInicio();
+</script>
+</body>
+</html>

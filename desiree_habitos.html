@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"/>
+<title>Desirée — Minha Rotina</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#FAF7F5;min-height:100vh}
+button{cursor:pointer;font-family:inherit}
+input,textarea,select{font-family:inherit}
+
+:root{
+  --rose:#8B3A52;
+  --rose-d:#6B2A3E;
+  --rose-l:#FDF0F4;
+  --rose-m:#F2C4D0;
+  --gold:#C9A84C;
+  --gold-l:#FBF5E6;
+  --gold-m:#EDD896;
+  --sage:#4A6741;
+  --sage-l:#EEF4ED;
+  --sage-m:#B5CDB2;
+  --cream:#FAF7F5;
+  --warm:#F5EDE8;
+  --text:#2C1A1A;
+  --sub:#7A5C5C;
+  --border:#E8D8D0;
+}
+
+.tela{display:none;min-height:100vh}
+.tela.ativa{display:block}
+
+/* HEADER */
+.hdr{background:var(--rose);color:#fff;padding:20px 18px 16px;position:relative}
+.hdr-back{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:5px 12px;font-size:12px;margin-bottom:12px;display:inline-block}
+.hdr-titulo{font-size:22px;font-weight:700;letter-spacing:.3px}
+.hdr-sub{font-size:12px;opacity:.8;margin-top:2px}
+
+/* NAV BOTTOM */
+.nav-bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:flex;z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px 14px;border:none;background:transparent;font-size:10px;font-weight:600;color:var(--sub);cursor:pointer;transition:all .2s;gap:3px}
+.nav-btn.ativo{color:var(--rose)}
+.nav-btn .nav-ico{font-size:22px}
+.content{padding:18px 16px 90px}
+
+/* CARDS */
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;border:1px solid var(--border)}
+.card-rose{background:var(--rose-l);border:1px solid var(--rose-m);border-radius:16px;padding:14px;margin-bottom:12px}
+.card-gold{background:var(--gold-l);border:1px solid var(--gold-m);border-radius:16px;padding:14px;margin-bottom:12px}
+.card-sage{background:var(--sage-l);border:1px solid var(--sage-m);border-radius:16px;padding:14px;margin-bottom:12px}
+
+/* HABITO ITEM */
+.hab-item{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:9px;cursor:pointer;transition:all .2s;user-select:none}
+.hab-item.feito{border-color:var(--rose);background:var(--rose-l)}
+.hab-item.feito.cat-saude{border-color:var(--sage);background:var(--sage-l)}
+.hab-item.feito.cat-clinica{border-color:var(--gold);background:var(--gold-l)}
+.hab-emoji{font-size:26px;flex-shrink:0}
+.hab-info{flex:1;min-width:0}
+.hab-nome{font-weight:600;font-size:14px;color:var(--text)}
+.hab-streak{font-size:11px;color:var(--sub);margin-top:2px}
+.hab-check{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;color:#fff;flex-shrink:0;transition:all .2s}
+.hab-check.feito{border-color:var(--rose);background:var(--rose)}
+.hab-check.feito.cat-saude{border-color:var(--sage);background:var(--sage)}
+.hab-check.feito.cat-clinica{border-color:var(--gold);background:var(--gold)}
+
+/* CATEGORIA BADGE */
+.cat-badge{display:inline-flex;align-items:center;padding:2px 7px;border-radius:99px;font-size:9px;font-weight:700;margin-top:3px}
+.cat-badge.rotina{background:var(--rose-m);color:var(--rose-d)}
+.cat-badge.saude{background:var(--sage-m);color:var(--sage)}
+.cat-badge.clinica{background:var(--gold-m);color:#7A5500}
+
+/* BARRA */
+.pbar-wrap{height:6px;background:var(--border);border-radius:99px;overflow:hidden}
+.pbar{height:100%;border-radius:99px;transition:width .5s}
+.pbar-rose{background:var(--rose)}
+.pbar-gold{background:var(--gold)}
+.pbar-sage{background:var(--sage)}
+
+/* STREAK FIRE */
+.streak-box{display:flex;align-items:center;gap:6px;background:var(--warm);border:1px solid var(--rose-m);border-radius:12px;padding:8px 12px}
+.streak-num{font-size:26px;font-weight:800;color:var(--rose)}
+.streak-label{font-size:12px;color:var(--sub);line-height:1.4}
+
+/* CALENDÁRIO SEMANAL */
+.semana-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:16px}
+.sem-dia{display:flex;flex-direction:column;align-items:center;gap:3px}
+.sem-dia-label{font-size:9px;font-weight:700;color:var(--sub);text-transform:uppercase}
+.sem-dia-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:1.5px solid var(--border);background:#fff;color:var(--sub);transition:all .2s}
+.sem-dia-circle.hoje{border-color:var(--rose);color:var(--rose)}
+.sem-dia-circle.completo{background:var(--rose);border-color:var(--rose);color:#fff}
+.sem-dia-circle.parcial{background:var(--rose-m);border-color:var(--rose);color:var(--rose)}
+
+/* HABITO LINHA CALENDÁRIO */
+.cal-hab-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cal-hab-nome{font-size:12px;font-weight:500;color:var(--text);width:110px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-dias{display:flex;gap:4px}
+.cal-dia{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;border:1.5px solid var(--border);background:#fff;cursor:pointer;transition:all .15s;flex-shrink:0}
+.cal-dia.feito{background:var(--rose);border-color:var(--rose);color:#fff}
+.cal-dia.feito.cat-saude{background:var(--sage);border-color:var(--sage)}
+.cal-dia.feito.cat-clinica{background:var(--gold);border-color:var(--gold)}
+.cal-dia.hoje-col{border-color:var(--rose)}
+.cal-dia.futuro{opacity:.35;cursor:default}
+
+/* SEÇÃO */
+.sec-titulo{font-weight:700;font-size:15px;color:var(--text);margin-bottom:10px;display:flex;align-items:center;gap:7px}
+.sec-line{flex:1;height:1px;background:var(--border)}
+
+/* NOTA DO DIA */
+.nota-area{width:100%;border:1.5px solid var(--border);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--text);background:#fff;resize:none;min-height:90px}
+.nota-area:focus{outline:none;border-color:var(--rose)}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(44,26,26,.5);z-index:1000;align-items:flex-end;justify-content:center;padding:0}
+.modal-bg.aberto{display:flex}
+.modal-box{background:#fff;border-radius:22px 22px 0 0;padding:22px 20px 32px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}
+.modal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-titulo{font-weight:700;font-size:17px;color:var(--text)}
+.modal-close{background:var(--warm);border:none;border-radius:99px;width:30px;height:30px;font-size:16px;cursor:pointer;color:var(--sub)}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-size:12px;font-weight:600;color:var(--sub)}
+.fld input,.fld select,.fld textarea{border:1.5px solid var(--border);border-radius:10px;padding:9px 11px;font-size:14px;color:var(--text);background:#fff}
+.fld input:focus,.fld select:focus{outline:none;border-color:var(--rose)}
+
+/* BOTÕES */
+.btn{width:100%;padding:13px;border-radius:14px;border:none;font-size:15px;font-weight:700;cursor:pointer;transition:all .15s}
+.btn-rose{background:var(--rose);color:#fff}
+.btn-ghost{background:var(--warm);color:var(--sub);border:1px solid var(--border)}
+.btn-sm{padding:8px 14px;font-size:13px;border-radius:10px;width:auto}
+.btn-red{background:#DC3545;color:#fff}
+
+/* DIAS CHIPS */
+.dias-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.dia-chip{padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--sub);transition:all .15s}
+.dia-chip.sel{background:var(--rose-m);color:var(--rose-d);border-color:var(--rose)}
+
+/* EMOJI GRID */
+.emoji-grid{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.emoji-op{font-size:22px;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1.5px solid var(--border);cursor:pointer;background:#fff;transition:all .15s}
+.emoji-op.sel-e{border-color:var(--rose);background:var(--rose-l)}
+
+/* STAT MINI */
+.stat-row{display:flex;gap:8px;margin-bottom:14px}
+.stat-mini{flex:1;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;text-align:center}
+.stat-num{font-size:22px;font-weight:800;color:var(--rose)}
+.stat-lbl{font-size:10px;color:var(--sub);margin-top:1px}
+
+/* MOTIVACIONAL */
+.motiv-box{background:linear-gradient(135deg,var(--rose) 0%,#C2649A 100%);border-radius:16px;padding:16px;margin-bottom:14px;color:#fff;text-align:center}
+.motiv-frase{font-size:14px;line-height:1.6;opacity:.95;font-style:italic}
+.motiv-autor{font-size:11px;opacity:.7;margin-top:6px}
+
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.check-anim{animation:pulse .3s ease-out}
+
+/* LINHA DO TEMPO */
+.timeline{position:relative;padding-left:60px}
+.timeline::before{content:"";position:absolute;left:44px;top:0;bottom:0;width:2px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:10px}
+.tl-hora{position:absolute;left:-60px;width:52px;text-align:right;font-size:11px;font-weight:700;color:var(--sub);top:14px;line-height:1}
+.tl-hora span{display:block;font-size:9px;font-weight:400;color:#bbb;margin-top:1px}
+.tl-dot{position:absolute;left:-18px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid #fff;background:var(--border);z-index:1;transform:translateX(-50%);transition:all .2s}
+.tl-dot.feito{background:var(--rose)}
+.tl-dot.feito.cat-saude{background:var(--sage)}
+.tl-dot.feito.cat-clinica{background:var(--gold)}
+.tl-dot.agora{box-shadow:0 0 0 3px rgba(139,58,82,.3);transform:translateX(-50%) scale(1.3)}
+.tl-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:11px 13px;cursor:pointer;transition:all .2s;user-select:none}
+.tl-card.feito{border-color:var(--rose);background:var(--rose-l)}
+.tl-card.feito.cat-saude{border-color:var(--sage);background:var(--sage-l)}
+.tl-card.feito.cat-clinica{border-color:var(--gold);background:var(--gold-l)}
+.tl-card.agora-card{border-color:var(--rose);box-shadow:0 2px 12px rgba(139,58,82,.15)}
+.tl-row{display:flex;align-items:center;gap:10px}
+.tl-emoji{font-size:22px;flex-shrink:0}
+.tl-nome{font-weight:600;font-size:14px;color:var(--text)}
+.tl-dur{font-size:11px;color:var(--sub);margin-top:2px}
+.tl-check{width:30px;height:30px;border-radius:50%;border:2px solid var(--border);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;flex-shrink:0;transition:all .2s}
+.tl-check.feito{border-color:var(--rose);background:var(--rose)}
+.tl-check.feito.cat-saude{border-color:var(--sage);background:var(--sage)}
+.tl-check.feito.cat-clinica{border-color:var(--gold);background:var(--gold)}
+.tl-prog{height:3px;background:var(--border);border-radius:99px;margin-top:8px;overflow:hidden;display:none}
+.tl-prog.show{display:block}
+.tl-prog-fill{height:100%;border-radius:99px;background:var(--rose);transition:width .3s}
+/* HORA INPUT */
+.hora-row{display:flex;gap:8px;align-items:flex-end;margin-bottom:12px}
+.hora-input{border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-size:18px;font-weight:700;color:var(--text);width:90px;text-align:center;background:#fff}
+.hora-input:focus{outline:none;border-color:var(--rose)}
+.dur-input{border:1.5px solid var(--border);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--text);width:80px;text-align:center;background:#fff}
+.dur-input:focus{outline:none;border-color:var(--rose)}
+/* DRAG REORDER */
+.tl-item.dragging{opacity:.4}
+.tl-item.drag-over .tl-card{border-color:var(--rose);background:var(--rose-l)}
+
+/* DRAG handle */
+.drag-handle{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 18px}
+</style>
+</head>
+<body>
+
+<!-- ══ TELA PRINCIPAL ═══════════════════════════════════════════ -->
+<div id="tela-main" class="tela ativa">
+  <div class="hdr" style="padding-bottom:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">
+      <div>
+        <div class="hdr-titulo">✨ Desirée</div>
+        <div class="hdr-sub" id="hdr-data"></div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:26px;font-weight:800;color:rgba(255,255,255,.95)" id="hdr-pct">0%</div>
+        <div style="font-size:11px;opacity:.75">de hoje</div>
+      </div>
+    </div>
+    <div style="margin-top:12px">
+      <div class="pbar-wrap"><div id="hdr-pbar" class="pbar pbar-rose" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- Motivacional -->
+    <div class="motiv-box" id="motiv-box">
+      <div class="motiv-frase" id="motiv-frase"></div>
+      <div class="motiv-autor" id="motiv-autor"></div>
+    </div>
+
+    <!-- Stats rápidas -->
+    <div class="stat-row">
+      <div class="stat-mini"><div class="stat-num" id="stat-streak">0</div><div class="stat-lbl">🔥 dias seguidos</div></div>
+      <div class="stat-mini"><div class="stat-num" id="stat-semana">0%</div><div class="stat-lbl">📅 semana</div></div>
+      <div class="stat-mini"><div class="stat-num" id="stat-feitas">0/0</div><div class="stat-lbl">✓ hoje</div></div>
+    </div>
+
+    <!-- Tarefas de hoje por categoria -->
+    <div id="lista-hoje"></div>
+
+    <!-- Nota do dia -->
+    <div style="margin-top:4px">
+      <div class="sec-titulo"><span>📝 Nota do dia</span><div class="sec-line"></div></div>
+      <textarea id="nota-dia" class="nota-area" placeholder="Como foi seu dia? Uma reflexão rápida..." oninput="salvarNota()"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TELA CALENDÁRIO ══════════════════════════════════════════ -->
+<div id="tela-cal" class="tela">
+  <div class="hdr">
+    <div class="hdr-titulo">📅 Semana</div>
+    <div class="hdr-sub" id="cal-sem-label"></div>
+  </div>
+  <div class="content">
+    <!-- Cabeçalho dias -->
+    <div class="semana-grid" id="cal-header" style="margin-bottom:8px"></div>
+    <!-- Hábitos x dias -->
+    <div id="cal-lista"></div>
+    <!-- Legenda -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:11px;color:var(--sub)">
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--rose);border-radius:3px;vertical-align:middle;margin-right:3px"></span>Rotina</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--sage);border-radius:3px;vertical-align:middle;margin-right:3px"></span>Saúde</span>
+      <span><span style="display:inline-block;width:12px;height:12px;background:var(--gold);border-radius:3px;vertical-align:middle;margin-right:3px"></span>Clínica</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TELA STREAKS ═════════════════════════════════════════════ -->
+<div id="tela-streaks" class="tela">
+  <div class="hdr">
+    <div class="hdr-titulo">🔥 Sequências</div>
+    <div class="hdr-sub">Seus dias consecutivos</div>
+  </div>
+  <div class="content">
+    <div id="streaks-lista"></div>
+  </div>
+</div>
+
+<!-- ══ TELA CONFIGURAR ══════════════════════════════════════════ -->
+<div id="tela-config" class="tela">
+  <div class="hdr">
+    <div class="hdr-titulo">⚙️ Meus hábitos</div>
+    <div class="hdr-sub">Personalize sua rotina</div>
+  </div>
+  <div class="content">
+    <button onclick="abrirModalHabito(null)" class="btn btn-rose" style="margin-bottom:16px">+ Novo hábito</button>
+    <div id="config-lista"></div>
+  </div>
+</div>
+
+<!-- NAV BOTTOM -->
+<nav class="nav-bottom">
+  <button class="nav-btn ativo" id="nav-hoje" onclick="irAba('main')"><span class="nav-ico">🌸</span>Hoje</button>
+  <button class="nav-btn" id="nav-cal" onclick="irAba('cal')"><span class="nav-ico">📅</span>Semana</button>
+  <button class="nav-btn" id="nav-streaks" onclick="irAba('streaks')"><span class="nav-ico">🔥</span>Sequências</button>
+  <button class="nav-btn" id="nav-config" onclick="irAba('config')"><span class="nav-ico">⚙️</span>Hábitos</button>
+</nav>
+
+<!-- ══ MODAL HÁBITO ═════════════════════════════════════════════ -->
+<div id="modal-habito" class="modal-bg">
+  <div class="modal-box">
+    <div class="drag-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-titulo" id="modal-hab-titulo">Novo hábito</div>
+      <button class="modal-close" onclick="fecharModal('modal-habito')">✕</button>
+    </div>
+    <div class="fld">
+      <label>Emoji</label>
+      <div class="emoji-grid" id="emoji-grid-hab"></div>
+      <input id="form-emoji" type="text" maxlength="2" style="width:56px;text-align:center;font-size:20px" placeholder="✨"/>
+    </div>
+    <div class="fld"><label>Nome do hábito</label><input id="form-nome" type="text" placeholder="Ex: Academia, Skincare noturno..."/></div>
+    <div class="fld"><label>Categoria</label>
+      <select id="form-cat">
+        <option value="rotina">🌸 Rotina pessoal</option>
+        <option value="saude">🌿 Saúde & bem-estar</option>
+        <option value="clinica">✨ Clínica Magrassi</option>
+      </select>
+    </div>
+    <div class="hora-row">
+      <div class="fld" style="flex:1">
+        <label>Horário</label>
+        <input type="time" id="form-hora" class="hora-input" value="08:00"/>
+      </div>
+      <div class="fld" style="flex:1">
+        <label>Duração (min)</label>
+        <input type="number" id="form-dur" class="dur-input" min="0" max="480" value="30" placeholder="0"/>
+      </div>
+    </div>
+    <div class="fld"><label>Dias da semana</label>
+      <div class="dias-chips" id="dias-chips-hab"></div>
+    </div>
+    <button class="btn btn-rose" onclick="salvarHabito()" style="margin-bottom:8px">Salvar hábito</button>
+    <button class="btn btn-ghost btn-sm" id="btn-rem-hab" onclick="removerHabitoAtual()" style="display:none;width:100%;margin-top:4px;color:#c00;border-color:#fcc;background:#fee">Remover este hábito</button>
+  </div>
+</div>
+
+<!-- ══ MODAL CONFIRMAR ══════════════════════════════════════════ -->
+<div id="modal-confirmar" class="modal-bg">
+  <div class="modal-box">
+    <div class="drag-handle"></div>
+    <div class="modal-hdr">
+      <div class="modal-titulo">Remover hábito</div>
+      <button class="modal-close" onclick="fecharModal('modal-confirmar')">✕</button>
+    </div>
+    <div style="font-size:14px;color:var(--sub);margin-bottom:16px;line-height:1.6">
+      Remover <strong id="conf-rem-nome"></strong>?<br>
+      <span style="font-size:12px;color:#aaa">O histórico de sequências será perdido.</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-ghost btn-sm" style="flex:1" onclick="fecharModal('modal-confirmar')">Cancelar</button>
+      <button class="btn btn-red btn-sm" style="flex:2" onclick="confirmarRemocao()">Remover</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── FRASES MOTIVACIONAIS ─────────────────────────────────────────
+const FRASES=[
+  {f:"Cuide de si mesma com a mesma dedicação que você cuida dos seus.",a:"— Para Desirée"},
+  {f:"Cada hábito cultivado é uma semente plantada no seu melhor eu.",a:"— Para Desirée"},
+  {f:"Consistência não é perfeição. É aparecer, mesmo nos dias difíceis.",a:"— Para Desirée"},
+  {f:"Você merece a atenção que dá à sua clínica e às pessoas que ama.",a:"— Para Desirée"},
+  {f:"O autocuidado não é egoísmo. É o que te permite dar o melhor.",a:"— Para Desirée"},
+  {f:"Pequenos passos diários constroem resultados extraordinários.",a:"— Para Desirée"},
+  {f:"Sua rotina é o reflexo do respeito que você tem por si mesma.",a:"— Para Desirée"},
+];
+
+// ── DADOS PADRÃO ─────────────────────────────────────────────────
+const HABITOS_PADRAO=[
+  {id:"h1",nome:"Skincare matinal",    emoji:"🧴",cat:"rotina", dias:[0,1,2,3,4,5,6],hora:"06:30",dur:15},
+  {id:"h2",nome:"Meditação",           emoji:"🧘",cat:"saude",  dias:[0,1,2,3,4,5,6],hora:"06:50",dur:10},
+  {id:"h3",nome:"Academia",            emoji:"💪",cat:"saude",  dias:[0,2,4],         hora:"07:00",dur:60},
+  {id:"h4",nome:"Água — 2L",           emoji:"💧",cat:"saude",  dias:[0,1,2,3,4,5,6],hora:"08:00",dur:0},
+  {id:"h5",nome:"Leitura profissional",emoji:"📚",cat:"clinica",dias:[0,2,4],         hora:"12:00",dur:30},
+  {id:"h6",nome:"Conteúdo Clínica",    emoji:"✨",cat:"clinica",dias:[1,3,5],         hora:"14:00",dur:45},
+  {id:"h7",nome:"Alongamento",         emoji:"🌿",cat:"saude",  dias:[0,1,2,3,4,5,6],hora:"18:00",dur:15},
+  {id:"h8",nome:"Skincare noturno",    emoji:"🌙",cat:"rotina", dias:[0,1,2,3,4,5,6],hora:"21:30",dur:15},
+];
+
+let dados={
+  habitos:[...HABITOS_PADRAO],
+  registros:{}, // key: semKey_habId_dia → true
+  notas:{},     // key: semKey_dia → string
+  fraseIdx:0,
+};
+
+// ── PERSISTÊNCIA ────────────────────────────────────────────────
+// ── STORAGE UNIVERSAL (funciona em file:// no iPhone) ──────────
+function _storeSave(data){
+  const s=JSON.stringify(data);
+  // 1) localStorage
+  try{localStorage.setItem("desiree_dados",s);}catch{}
+  // 2) sessionStorage
+  try{sessionStorage.setItem("desiree_dados",s);}catch{}
+  // 3) cookie (funciona em file:// no Safari iOS)
+  try{
+    const exp=new Date();exp.setFullYear(exp.getFullYear()+2);
+    document.cookie="desiree_dados="+encodeURIComponent(s)+";expires="+exp.toUTCString()+";path=/;SameSite=Lax";
+  }catch{}
+  // 4) window.name (persiste entre navegações na mesma aba)
+  try{
+    const wn=JSON.parse(window.name||"{}");
+    wn["desiree_dados"]=s;window.name=JSON.stringify(wn);
+  }catch{}
+}
+function _storeLoad(){
+  let s=null;
+  try{s=localStorage.getItem("desiree_dados");}catch{}
+  if(!s){try{s=sessionStorage.getItem("desiree_dados");}catch{}}
+  if(!s){try{const m=document.cookie.match(/desiree_dados=([^;]+)/);if(m)s=decodeURIComponent(m[1]);}catch{}}
+  if(!s){try{const wn=JSON.parse(window.name||"{}");s=wn["desiree_dados"]||null;}catch{}}
+  return s;
+}
+function salvar(){_storeSave(dados);}
+function carregar(){
+  const s=_storeLoad();
+  if(s){try{const d=JSON.parse(s);Object.assign(dados,d);}catch{}}
+}
+
+// ── HELPERS ──────────────────────────────────────────────────────
+const DIAS_ABREV=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
+const DIAS_FULL=["Segunda","Terça","Quarta","Quinta","Sexta","Sábado","Domingo"];
+const MESES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const EMOJIS=["🧴","💪","🧘","📚","🌙","💧","✨","🌿","🏃","🥗","😴","📝","🎯","💊","🧹","📱","🛁","🍵","🧠","❤️","🌸","🏋️","🤸","🎨","🎵"];
+const CAT_CORES={rotina:"rose",saude:"sage",clinica:"gold"};
+const CAT_NOMES={rotina:"Rotina",saude:"Saúde",clinica:"Clínica"};
+
+function getDia(){const d=new Date().getDay();return d===0?6:d-1;}
+function getSemKey(){const n=new Date(),s=new Date(n);s.setHours(0,0,0,0);s.setDate(s.getDate()-getDia());return s.toISOString().slice(0,10);}
+function getDiaKey(d){const s=new Date(getSemKey());s.setDate(s.getDate()+d);return s.toISOString().slice(0,10);}
+function fmtData(){const n=new Date();return `${DIAS_FULL[getDia()]}, ${n.getDate()} de ${MESES[n.getMonth()]}`;}
+function fmtSem(){const s=new Date(getSemKey()),e=new Date(s);e.setDate(e.getDate()+6);return `${s.getDate()} de ${MESES[s.getMonth()]} — ${e.getDate()} de ${MESES[e.getMonth()]}`;}
+function regKey(hid,d){return `${getSemKey()}_${hid}_${d}`;}
+
+function calcStreak(hid){
+  const hab=dados.habitos.find(h=>h.id===hid);if(!hab)return 0;
+  let streak=0,d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const dow=d.getDay()===0?6:d.getDay()-1;
+    if(!hab.dias.includes(dow)){d.setDate(d.getDate()-1);continue;}
+    // encontrar semKey para este dia
+    const s=new Date(d);s.setDate(s.getDate()-dow);
+    const semK=s.toISOString().slice(0,10);
+    const k=`${semK}_${hid}_${dow}`;
+    if(dados.registros[k])streak++;
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function calcStreakGeral(){
+  let streak=0,d=new Date();d.setHours(0,0,0,0);
+  for(let i=0;i<365;i++){
+    const dow=d.getDay()===0?6:d.getDay()-1;
+    const habsDia=dados.habitos.filter(h=>h.dias.includes(dow));
+    if(!habsDia.length){d.setDate(d.getDate()-1);continue;}
+    const s=new Date(d);s.setDate(s.getDate()-dow);
+    const semK=s.toISOString().slice(0,10);
+    const todos=habsDia.every(h=>dados.registros[`${semK}_${h.id}_${dow}`]);
+    if(todos)streak++;
+    else break;
+    d.setDate(d.getDate()-1);
+  }
+  return streak;
+}
+
+function calcPctSemana(){
+  const hoje=getDia(),sem=getSemKey();
+  let tot=0,fei=0;
+  for(let d=0;d<=hoje;d++){
+    const hd=dados.habitos.filter(h=>h.dias.includes(d));
+    tot+=hd.length;
+    fei+=hd.filter(h=>dados.registros[`${sem}_${h.id}_${d}`]).length;
+  }
+  return tot?Math.round((fei/tot)*100):0;
+}
+
+// ── NAVEGAÇÃO ────────────────────────────────────────────────────
+let abaAtual="main";
+function irAba(aba){
+  document.querySelectorAll(".tela").forEach(t=>t.classList.remove("ativa"));
+  document.getElementById("tela-"+aba).classList.add("ativa");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("ativo"));
+  const navMap={main:"nav-hoje",cal:"nav-cal",streaks:"nav-streaks",config:"nav-config"};
+  document.getElementById(navMap[aba]).classList.add("ativo");
+  abaAtual=aba;
+  if(aba==="main")renderMain();
+  if(aba==="cal")renderCal();
+  if(aba==="streaks")renderStreaks();
+  if(aba==="config")renderConfig();
+  window.scrollTo(0,0);
+}
+
+// ── TOGGLE ───────────────────────────────────────────────────────
+function toggleHabito(hid,d){
+  const k=regKey(hid,d);
+  if(dados.registros[k])delete dados.registros[k];
+  else dados.registros[k]=true;
+  salvar();
+  if(abaAtual==="main")renderMain();
+  if(abaAtual==="cal")renderCal();
+}
+
+// ── NOTA ─────────────────────────────────────────────────────────
+function salvarNota(){
+  const k=`${getSemKey()}_nota_${getDia()}`;
+  dados.notas[k]=document.getElementById("nota-dia").value;
+  salvar();
+}
+
+// ── RENDER MAIN ──────────────────────────────────────────────────
+function fmtDur(min){
+  if(!min||min===0)return"";
+  if(min<60)return min+"min";
+  const h=Math.floor(min/60),m=min%60;
+  return h+"h"+(m?m+"min":"");
+}
+function horaParaMin(h){
+  if(!h)return 0;
+  const[hh,mm]=h.split(":").map(Number);
+  return hh*60+(mm||0);
+}
+function agora(){const n=new Date();return n.getHours()*60+n.getMinutes();}
+
+function renderMain(){
+  const hoje=getDia(),sem=getSemKey();
+  document.getElementById("hdr-data").textContent=fmtData();
+  const fi=new Date().getDay()%FRASES.length;
+  document.getElementById("motiv-frase").textContent=FRASES[fi].f;
+  document.getElementById("motiv-autor").textContent=FRASES[fi].a;
+
+  // Hábitos de hoje ordenados por horário
+  const habHoje=dados.habitos
+    .filter(h=>h.dias.includes(hoje))
+    .sort((a,b)=>horaParaMin(a.hora||"23:59")-horaParaMin(b.hora||"23:59"));
+  const fei=habHoje.filter(h=>dados.registros[regKey(h.id,hoje)]).length;
+  const pct=habHoje.length?Math.round((fei/habHoje.length)*100):0;
+  document.getElementById("hdr-pct").textContent=pct+"%";
+  document.getElementById("hdr-pbar").style.width=pct+"%";
+  document.getElementById("stat-streak").textContent=calcStreakGeral();
+  document.getElementById("stat-semana").textContent=calcPctSemana()+"%";
+  document.getElementById("stat-feitas").textContent=`${fei}/${habHoje.length}`;
+
+  const agoraMin=agora();
+
+  // Linha do tempo
+  let html=habHoje.length===0
+    ?`<div style="text-align:center;padding:30px 0;color:#aaa;font-size:15px">🌸 Sem hábitos para hoje!</div>`
+    :`<div class="timeline">`;
+
+  habHoje.forEach((h,idx)=>{
+    const k=regKey(h.id,hoje);
+    const feito=!!dados.registros[k];
+    const cor=CAT_CORES[h.cat]||"rose";
+    const streak=calcStreak(h.id);
+    const hMin=horaParaMin(h.hora||"");
+    const dur=parseInt(h.dur)||0;
+    const isAgora=h.hora&&agoraMin>=hMin&&(!dur||agoraMin<hMin+dur);
+    const progresso=dur&&h.hora?Math.min(100,Math.max(0,((agoraMin-hMin)/dur)*100)):0;
+    const hora=h.hora||"";
+    const hEnd=dur&&hora?(()=>{const m=hMin+dur;return Math.floor(m/60)+":"+(m%60).toString().padStart(2,"0")})():"";
+
+    html+=`<div class="tl-item" data-hid="${h.id}" data-d="${hoje}">
+      <div class="tl-hora">${hora?hora.replace(/^0/,""):""}<span>${hEnd?"até "+hEnd.replace(/^0/,""):""}</span></div>
+      <div class="tl-dot${feito?" feito cat-"+h.cat:""}${isAgora&&!feito?" agora":""}"></div>
+      <div class="tl-card${feito?" feito cat-"+h.cat:""}${isAgora&&!feito?" agora-card":""}" data-hid="${h.id}" data-d="${hoje}">
+        <div class="tl-row">
+          <div class="tl-emoji">${h.emoji}</div>
+          <div style="flex:1;min-width:0">
+            <div class="tl-nome">${h.nome}</div>
+            <div class="tl-dur">${dur?fmtDur(dur)+" · ":""}${streak>0?"🔥 "+streak+"d":""}&nbsp;<span class="cat-badge ${h.cat}">${CAT_NOMES[h.cat]}</span></div>
+          </div>
+          <div class="tl-check${feito?" feito cat-"+h.cat:""}">✓</div>
+        </div>
+        ${isAgora&&!feito&&dur?`<div class="tl-prog show"><div class="tl-prog-fill" style="width:${progresso}%"></div></div>`:""}
+      </div>
+    </div>`;
+  });
+
+  if(habHoje.length)html+="</div>";
+  document.getElementById("lista-hoje").innerHTML=html;
+
+  // Nota
+  const nk=`${sem}_nota_${hoje}`;
+  document.getElementById("nota-dia").value=dados.notas[nk]||"";
+
+  // Auto-refresh a cada minuto para atualizar "agora"
+  clearTimeout(window._mainTimer);
+  window._mainTimer=setTimeout(()=>{if(abaAtual==="main")renderMain();},60000);
+}
+
+// ── RENDER CALENDÁRIO ────────────────────────────────────────────
+function renderCal(){
+  document.getElementById("cal-sem-label").textContent=fmtSem();
+  const hoje=getDia(),sem=getSemKey();
+
+  // Header dias
+  const hdrHTML=DIAS_ABREV.map((d,i)=>{
+    const dKey=getDiaKey(i);
+    const habsDia=dados.habitos.filter(h=>h.dias.includes(i));
+    const feiDia=habsDia.filter(h=>dados.registros[`${sem}_${h.id}_${i}`]).length;
+    const completo=habsDia.length&&feiDia===habsDia.length;
+    const parcial=feiDia>0&&!completo;
+    const cls=i===hoje?"hoje"+(completo?" completo":"")+(parcial?" parcial":""):completo?"completo":parcial?"parcial":"";
+    return`<div class="sem-dia">
+      <div class="sem-dia-label">${d}</div>
+      <div class="sem-dia-circle ${cls}">${i+1<10?"0"+(i+1):i+1}</div>
+    </div>`;
+  }).join("");
+  document.getElementById("cal-header").innerHTML=hdrHTML;
+
+  // Linhas hábitos
+  const cats=["rotina","saude","clinica"];
+  const catLabels={rotina:"🌸 Rotina",saude:"🌿 Saúde",clinica:"✨ Clínica"};
+  let html="";
+  cats.forEach(cat=>{
+    const hbs=dados.habitos.filter(h=>h.cat===cat);
+    if(!hbs.length)return;
+    html+=`<div style="margin-bottom:16px">
+      <div style="font-weight:700;font-size:12px;color:var(--${CAT_CORES[cat]});margin-bottom:8px">${catLabels[cat]}</div>
+      ${hbs.map(h=>`
+        <div class="cal-hab-row">
+          <div class="cal-hab-nome">${h.emoji} ${h.nome}</div>
+          <div class="cal-dias">${DIAS_ABREV.map((_,d)=>{
+            const temHoje=h.dias.includes(d);
+            if(!temHoje)return`<div class="cal-dia" style="opacity:.15;cursor:default"></div>`;
+            const feito=!!dados.registros[`${sem}_${h.id}_${d}`];
+            const futuro=d>hoje;
+            return`<div class="cal-dia${feito?" feito cat-"+cat:""}${d===hoje?" hoje-col":""}${futuro?" futuro":""}" data-hid="${h.id}" data-d="${d}">${feito?"✓":""}</div>`;
+          }).join("")}</div>
+        </div>`).join("")}
+    </div>`;
+  });
+  document.getElementById("cal-lista").innerHTML=html;
+}
+
+// ── RENDER STREAKS ───────────────────────────────────────────────
+function renderStreaks(){
+  const habsComStreak=dados.habitos.map(h=>({...h,streak:calcStreak(h)})).sort((a,b)=>b.streak-a.streak);
+  const streakGeral=calcStreakGeral();
+  let html=`
+    <div class="card-rose" style="text-align:center;margin-bottom:16px">
+      <div style="font-size:42px;font-weight:800;color:var(--rose)">${streakGeral}</div>
+      <div style="font-size:14px;font-weight:600;color:var(--rose-d);margin-top:2px">dias com 100% de hábitos</div>
+      <div style="font-size:12px;color:var(--sub);margin-top:4px">Sequência geral 🔥</div>
+    </div>`;
+  habsComStreak.forEach(h=>{
+    const cor=CAT_CORES[h.cat]||"rose";
+    const pct=h.streak>0?Math.min(100,(h.streak/30)*100):0;
+    const medal=h.streak>=30?"🏆":h.streak>=14?"🥇":h.streak>=7?"🥈":h.streak>=3?"🥉":"";
+    html+=`<div class="card" style="border-left:4px solid var(--${cor})">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+        <span style="font-size:24px">${h.emoji}</span>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:14px;color:var(--text)">${h.nome} ${medal}</div>
+          <div style="font-size:11px;color:var(--sub)">${CAT_NOMES[h.cat]}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:22px;font-weight:800;color:var(--${cor})">${h.streak}</div>
+          <div style="font-size:10px;color:var(--sub)">dia${h.streak!==1?"s":""}</div>
+        </div>
+      </div>
+      <div class="pbar-wrap"><div class="pbar pbar-${cor}" style="width:${pct}%"></div></div>
+      <div style="font-size:10px;color:var(--sub);margin-top:4px">${h.streak>=30?"🏆 Meta de 30 dias atingida!":h.streak>0?`${30-h.streak} dias para a medalha de ouro`:"Começe hoje!"}</div>
+    </div>`;
+  });
+  document.getElementById("streaks-lista").innerHTML=html;
+}
+
+// ── RENDER CONFIG ────────────────────────────────────────────────
+function renderConfig(){
+  const cats=["rotina","saude","clinica"];
+  const catLabels={rotina:"🌸 Rotina pessoal",saude:"🌿 Saúde & bem-estar",clinica:"✨ Clínica Magrassi"};
+  let html="";
+  cats.forEach(cat=>{
+    const hbs=dados.habitos.filter(h=>h.cat===cat);
+    if(!hbs.length)return;
+    html+=`<div style="margin-bottom:18px">
+      <div style="font-weight:700;font-size:13px;color:var(--${CAT_CORES[cat]});margin-bottom:8px">${catLabels[cat]}</div>
+      ${hbs.map(h=>`
+        <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:6px">
+          <span style="font-size:22px">${h.emoji}</span>
+          <div style="flex:1;font-size:13px">
+            <div style="font-weight:600;color:var(--text)">${h.nome}</div>
+            <div style="font-size:11px;color:var(--sub)">${h.hora?"🕐 "+h.hora.replace(/^0/,"")+(h.dur?" · "+fmtDur(h.dur):"")+" &nbsp;·&nbsp; ":""} ${h.dias.map(d=>DIAS_ABREV[d]).join(", ")}</div>
+          </div>
+          <button data-hid="${h.id}" data-acao="editar" style="background:var(--rose-l);border:1px solid var(--rose-m);border-radius:8px;padding:4px 9px;font-size:12px;color:var(--rose);cursor:pointer">✏️</button>
+        </div>`).join("")}
+    </div>`;
+  });
+  document.getElementById("config-lista").innerHTML=html;
+}
+
+// ── MODAL HÁBITO ─────────────────────────────────────────────────
+let formHabitoId=null;
+let _remId=null;
+
+function abrirModalHabito(id){
+  formHabitoId=id;
+  const emojis=document.getElementById("emoji-grid-hab");
+  emojis.innerHTML=EMOJIS.map(e=>`<button class="emoji-op" data-e="${e}" onclick="selEmoji('${e}')">${e}</button>`).join("");
+
+  const chips=document.getElementById("dias-chips-hab");
+  let hab={nome:"",emoji:"✨",cat:"rotina",dias:[]};
+  if(id){hab=dados.habitos.find(h=>h.id===id)||hab;}
+  chips.innerHTML=DIAS_ABREV.map((d,i)=>`<button class="dia-chip${hab.dias.includes(i)?" sel":""}" data-d="${i}">${d}</button>`).join("");
+
+  document.getElementById("modal-hab-titulo").textContent=id?"Editar hábito":"Novo hábito";
+  document.getElementById("form-emoji").value=hab.emoji;
+  document.getElementById("form-nome").value=hab.nome;
+  document.getElementById("form-cat").value=hab.cat;
+  document.getElementById("form-hora").value=hab.hora||"08:00";
+  document.getElementById("form-dur").value=hab.dur||30;
+  document.getElementById("btn-rem-hab").style.display=id?"block":"none";
+  highlightEmoji(hab.emoji);
+  abrirModal("modal-habito");
+}
+function selEmoji(e){document.getElementById("form-emoji").value=e;highlightEmoji(e);}
+function highlightEmoji(e){document.querySelectorAll(".emoji-op").forEach(el=>el.classList.toggle("sel-e",el.dataset.e===e));}
+
+function salvarHabito(){
+  const nome=document.getElementById("form-nome").value.trim();
+  const emoji=document.getElementById("form-emoji").value||"✨";
+  const cat=document.getElementById("form-cat").value;
+  const hora=document.getElementById("form-hora").value||"";
+  const dur=parseInt(document.getElementById("form-dur").value)||0;
+  const dias=[...document.querySelectorAll("#dias-chips-hab .dia-chip.sel")].map(b=>parseInt(b.dataset.d)).sort();
+  if(!nome||!dias.length){alert("Preencha o nome e escolha ao menos um dia.");return;}
+  if(formHabitoId){
+    const i=dados.habitos.findIndex(h=>h.id===formHabitoId);
+    if(i>=0)dados.habitos[i]={...dados.habitos[i],nome,emoji,cat,dias,hora,dur};
+  } else {
+    dados.habitos.push({id:"h"+Date.now(),nome,emoji,cat,dias,hora,dur});
+  }
+  salvar();fecharModal("modal-habito");renderConfig();
+  if(abaAtual==="main")renderMain();
+}
+function removerHabitoAtual(){
+  const h=dados.habitos.find(x=>x.id===formHabitoId);
+  if(!h)return;
+  _remId=formHabitoId;
+  document.getElementById("conf-rem-nome").textContent=h.nome;
+  fecharModal("modal-habito");
+  abrirModal("modal-confirmar");
+}
+function confirmarRemocao(){
+  dados.habitos=dados.habitos.filter(h=>h.id!==_remId);
+  _remId=null;salvar();fecharModal("modal-confirmar");renderConfig();
+}
+
+// ── MODAIS ───────────────────────────────────────────────────────
+function abrirModal(id){document.getElementById(id).classList.add("aberto");}
+function fecharModal(id){document.getElementById(id).classList.remove("aberto");}
+document.querySelectorAll(".modal-bg").forEach(m=>m.addEventListener("click",function(e){if(e.target===this)this.classList.remove("aberto");}));
+
+// ── DELEGAÇÃO DE EVENTOS ─────────────────────────────────────────
+document.addEventListener("click",function(e){
+  // Toggle hábito — linha do tempo (hoje) ou calendário
+  const tlcard=e.target.closest(".tl-card");
+  if(tlcard){const hid=tlcard.dataset.hid,d=parseInt(tlcard.dataset.d);if(hid&&d!==undefined){toggleHabito(hid,d);return;}}
+  const hab=e.target.closest(".hab-item");
+  if(hab){const hid=hab.dataset.hid,d=parseInt(hab.dataset.d);if(hid&&d!==undefined)toggleHabito(hid,d);return;}
+  const cal=e.target.closest(".cal-dia:not(.futuro)");
+  if(cal&&cal.dataset.hid){toggleHabito(cal.dataset.hid,parseInt(cal.dataset.d));return;}
+  // Dias chips no modal
+  const chip=e.target.closest("#dias-chips-hab .dia-chip");
+  if(chip){chip.classList.toggle("sel");return;}
+  // Editar hábito
+  const btnEd=e.target.closest("[data-acao='editar']");
+  if(btnEd){abrirModalHabito(btnEd.dataset.hid);return;}
+});
+
+// ── INIT ─────────────────────────────────────────────────────────
+carregar();
+renderMain();
+</script>
+</body>
+</html>
